@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Restaurant Dashboard</title>
+    <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <h1>🔐 Admin Login</h1>
+            <p class="subtitle">Restaurant Management System</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="admin@restaurant.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-large">Login</button>
+            </form>
+            <div class="login-footer">
+                <a href="/">← Back to Customer Site</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="admin-dashboard" style="display: none;">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-left">
+                <h1>🍽️ Restaurant Admin</h1>
+            </div>
+            <div class="header-right">
+                <span id="adminName" class="admin-name"></span>
+                <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="admin-nav">
+            <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+                📊 Dashboard
+            </button>
+            <button class="nav-btn" data-tab="menu" onclick="switchTab('menu')">
+                🍕 Menu Management
+            </button>
+            <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">
+                📦 Orders
+            </button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" id="totalOrders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🍽️</div>
+                    <div class="stat-value" id="totalDishes">0</div>
+                    <div class="stat-label">Menu Items</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏰</div>
+                    <div class="stat-value" id="pendingOrders">0</div>
+                    <div class="stat-label">Pending Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" id="totalRevenue">$0</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+            </div>
+
+            <div class="recent-orders">
+                <h2>Recent Orders</h2>
+                <div id="recentOrdersList"></div>
+            </div>
+        </div>
+
+        <!-- Menu Management Tab -->
+        <div id="menuTab" class="tab-content">
+            <div class="menu-header">
+                <h2>Menu Management</h2>
+                <button class="btn btn-primary" onclick="showAddDishModal()">+ Add New Dish</button>
+            </div>
+            <div id="menuList" class="menu-list"></div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="ordersTab" class="tab-content">
+            <h2>All Orders</h2>
+            <div class="filter-bar">
+                <select id="orderStatusFilter" onchange="filterOrders()">
+                    <option value="">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Preparing">Preparing</option>
+                    <option value="Out for Delivery">Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div id="ordersList" class="orders-list"></div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Dish Modal -->
+    <div id="dishModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="dishModalTitle">Add New Dish</h2>
+                <button class="modal-close" onclick="closeDishModal()">&times;</button>
+            </div>
+            <form id="dishForm">
+                <input type="hidden" id="dishId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dish Name *</label>
+                        <input type="text" id="dishName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price *</label>
+                        <input type="number" id="dishPrice" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea id="dishDescription" rows="3" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="dishCategory" required>
+                            <option value="Pizza">Pizza</option>
+                            <option value="Burgers">Burgers</option>
+                            <option value="Starters">Starters</option>
+                            <option value="Main Course">Main Course</option>
+                            <option value="Pasta">Pasta</option>
+                            <option value="Salads">Salads</option>
+                            <option value="Desserts">Desserts</option>
+                            <option value="Beverages">Beverages</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prep Time (min) *</label>
+                        <input type="number" id="dishPrepTime" min="1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Spice Level</label>
+                        <select id="dishSpiceLevel">
+                            <option value="Mild">Mild</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Hot">Hot</option>
+                            <option value="Extra Hot">Extra Hot</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Color (Hex)</label>
+                        <input type="text" id="dishColor" placeholder="#ff6b35">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>3D Shape</label>
+                        <select id="dishShape">
+                            <option value="box">Box</option>
+                            <option value="sphere">Sphere</option>
+                            <option value="cylinder">Cylinder</option>
+                            <option value="torus">Torus</option>
+                            <option value="model">3D Model</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Model URL (if shape = model)</label>
+                        <input type="url" id="dishModelUrl" placeholder="https://...model.glb">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" id="dishIsVeg">
+                            Vegetarian
+                        </label>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label>
+                            <input type="checkbox" id="dishIsAvailable" checked>
+                            Available
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeDishModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Dish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/admin.js"></script>
+</body>
+</html>

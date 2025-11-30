@@ -1,0 +1,20 @@
+# FastAPI Backend Dependencies
+# ==============================
+
+# FastAPI - Modern web framework for building APIs
+fastapi==0.104.1
+
+# Uvicorn - ASGI server to run FastAPI
+uvicorn[standard]==0.24.0
+
+# PyJWT - JSON Web Token implementation
+PyJWT==2.8.0
+
+# Motor - Async MongoDB driver for Python
+motor==3.3.2
+
+# Pydantic - Data validation (included with FastAPI but listed for clarity)
+pydantic==2.5.2
+
+# Python-dotenv - For environment variables (optional but recommended)
+python-dotenv==1.0.0

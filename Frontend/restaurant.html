@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Restaurant - Order Food Online</title>
+    <link rel="stylesheet" href="/static/restaurant.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>🍕 3D Restaurant</h1>
+                <p>Delicious Food Delivered to Your Door</p>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search for dishes...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <button id="viewCartBtn" class="btn btn-cart">
+                    🛒 Cart <span class="cart-badge" id="cartCount">0</span>
+                </button>
+                <a href="/admin" style="margin-left: 1rem; color: var(--primary); text-decoration: none; font-weight: 600;">🔐 Admin</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar - Categories & Filters -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Categories</h3>
+                <div id="categoryList" class="category-list">
+                    <button class="category-btn active" data-category="">All Items</button>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Filters</h3>
+                <label class="filter-option">
+                    <input type="checkbox" id="vegFilter">
+                    <span>🟢 Vegetarian Only</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" id="availableFilter" checked>
+                    <span>✅ Available Now</span>
+                </label>
+            </div>
+            
+            <button id="seedBtn" class="btn btn-primary btn-block">🌱 Load Sample Menu</button>
+        </aside>
+
+        <!-- Center - Menu Items Grid -->
+        <main class="menu-section">
+            <div class="section-header">
+                <h2>Our Menu</h2>
+                <div class="sort-options">
+                    <select id="sortBy">
+                        <option value="">Sort by</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="prep-time">Fastest Delivery</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="menuGrid" class="menu-grid">
+                <div class="loading-state">
+                    <p>🍽️ Loading delicious dishes...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar - Cart -->
+        <aside class="cart-sidebar">
+            <div class="cart-header">
+                <h3>🛒 Your Cart</h3>
+                <button id="clearCartBtn" class="btn-text">Clear All</button>
+            </div>
+            
+            <div id="cartItems" class="cart-items-list">
+                <div class="empty-cart">
+                    <div class="empty-icon">🛒</div>
+                    <p>Your cart is empty</p>
+                    <p class="text-muted">Add items from the menu</p>
+                </div>
+            </div>
+            
+            <div id="cartSummary" class="cart-summary" style="display: none;">
+                <div class="promo-section">
+                    <input type="text" placeholder="Enter promo code" class="promo-input">
+                    <button class="btn btn-secondary btn-small">Apply</button>
+                </div>
+                
+                <div class="bill-details">
+                    <h4>Bill Details</h4>
+                    <div class="bill-row">
+                        <span>Item Total</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="bill-row">
+                        <span>Delivery Fee</span>
+                        <span id="deliveryFee">$2.99</span>
+                    </div>
+                    <div class="bill-row">
+                        <span class="text-muted">Platform Fee</span>
+                        <span class="text-muted">$0.99</span>
+                    </div>
+                    <div class="bill-row total">
+                        <span>To Pay</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                </div>
+                
+                <button id="checkoutBtn" class="btn btn-primary btn-block">Proceed to Checkout</button>
+            </div>
+        </aside>
+    </div>
+
+    </div>
+
+    <!-- 3D Preview Modal -->
+    <div id="view3DModal" class="modal" onclick="if(event.target === this) close3DModal()">
+        <div class="modal-content modal-3d" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>3D Preview</h2>
+                <button class="modal-close" onclick="close3DModal()">&times;</button>
+            </div>
+            <div class="viewer-controls">
+                <button id="resetCameraBtn" class="btn btn-small">↺ Reset View</button>
+                <button id="autoRotateBtn" class="btn btn-small">🔄 Auto Rotate</button>
+            </div>
+            <div id="threejs-container"></div>
+            <div id="dishInfo" class="dish-info-modal"></div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Checkout</h2>
+                <button class="modal-close" onclick="closeCheckout()">&times;</button>
+            </div>
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label for="customerName">Full Name *</label>
+                    <input type="text" id="customerName" required placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number *</label>
+                    <input type="tel" id="customerPhone" required placeholder="+1 (234) 567-8900">
+                </div>
+                
+                <div class="form-group">
+                    <label for="deliveryAddress">Delivery Address *</label>
+                    <textarea id="deliveryAddress" required rows="3" placeholder="House no., Street, Landmark, City, ZIP"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="specialInstructions">Special Instructions (Optional)</label>
+                    <textarea id="specialInstructions" rows="2" placeholder="E.g., Ring the bell, contactless delivery..."></textarea>
+                </div>
+                
+                <div class="checkout-summary">
+                    <h3>Order Summary</h3>
+                    <div id="checkoutSummary"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block btn-large">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div id="confirmationModal" class="modal">
+        <div class="modal-content">
+            <div class="confirmation-content">
+                <div class="success-animation">
+                    <div class="success-icon">✅</div>
+                </div>
+                <h2>Order Placed Successfully!</h2>
+                <p class="success-message">Your delicious food is on its way!</p>
+                <div class="order-details-card">
+                    <div class="order-detail-row">
+                        <span class="label">Order Number</span>
+                        <span class="value" id="confirmOrderNumber"></span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="label">Estimated Delivery</span>
+                        <span class="value highlight" id="confirmDelivery"></span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="label">Total Amount</span>
+                        <span class="value price" id="confirmTotal"></span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="closeConfirmation()">Continue Ordering</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="/static/restaurant.js"></script>
+</body>
+</html>
